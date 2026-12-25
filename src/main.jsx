@@ -53,20 +53,7 @@ const [users, setUsers] = useState([]);
   });
   const [photo, setPhoto] = useState(null);
 
-    <h2>Admin Management</h2>
-
-    <p>Super Admin: You</p>
-
-    <p>
-      Current Role: {profile.role}
-    </p>
-
-    <p>
-      দ্বিতীয় Admin নিয়োগের ব্যবস্থা পরবর্তী ধাপে
-      নিরাপদভাবে যুক্ত করা হবে।
-    </p>
-  </section>
-)}
+    
   const isAdmin = ["super_admin", "admin"].includes(profile?.role);
 
   async function loadProfile(id) {
