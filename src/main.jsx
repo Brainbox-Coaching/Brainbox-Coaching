@@ -24,6 +24,28 @@ const panel = {
   border: "1px solid #e5eaf2", marginBottom: 18
 };
 
+const emptyAdmission = {
+  full_name: "", guardian_name: "", phone: "",
+  address: "", class_name: "", batch_preference: "",
+  monthly_fee: "", payment_method: "direct",
+  payment_number: "", transaction_id: "",
+  payment_amount: ""
+};
+
+const emptyStudent = {
+  full_name: "",
+  guardian_name: "",
+  guardian_phone: "",
+  student_phone: "",
+  address: "",
+  email: "",
+  monthly_fee: "",
+  batch_id: "",
+  admission_date: new Date().toISOString().slice(0, 10),
+  status: "active",
+  user_id: ""
+};
+
 function App() {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
@@ -31,29 +53,25 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [mode, setMode] = useState("login");
+
   const [applications, setApplications] = useState([]);
   const [results, setResults] = useState([]);
-const [users, setUsers] = useState([]);
-  const [form, setForm] = useState({
-    full_name: "",
-    guardian_name: "",
-    phone: "",
-    address: "",
-    class_name: "",
-    batch_preference: "",
-    monthly_fee: "",
-    payment_method: "direct",
-    payment_number: "",
-    transaction_id: "",
-    payment_amount: ""
-  });
+  const [users, setUsers] = useState([]);
+
+  const [students, setStudents] = useState([]);
+  const [batches, setBatches] = useState([]);
+  const [studentForm, setStudentForm] = useState(emptyStudent);
+  const [editingStudent, setEditingStudent] = useState(null);
+  const [showStudentForm, setShowStudentForm] = useState(false);
+
+  const [form, setForm] = useState(emptyAdmission);
   const [photo, setPhoto] = useState(null);
 
-    
   const isAdmin = ["super_admin", "admin"].includes(profile?.role);
 
   async function loadProfile(id) {
@@ -180,20 +198,16 @@ const [users, setUsers] = useState([]);
       };
 
       const { error } = await supabase
-  .from("admission_applications")
-  .insert(payload);
+        .from("admission_applications")
+        .insert(payload);
 
-if (error) throw error;
+      if (error) throw error;
 
-      setMessage("আবেদন সফলভাবে জমা হয়েছে। BRAINBOX কর্তৃপক্ষের সঙ্গে যোগাযোগ করুন।");
+      setMessage(
+        "আবেদন সফলভাবে জমা হয়েছে। BRAINBOX কর্তৃপক্ষের সঙ্গে যোগাযোগ করুন।"
+      );
 
-      setForm({
-        full_name: "", guardian_name: "", phone: "",
-        address: "", class_name: "", batch_preference: "",
-        monthly_fee: "", payment_method: "direct",
-        payment_number: "", transaction_id: "",
-        payment_amount: ""
-      });
+      setForm(emptyAdmission);
       setPhoto(null);
     } catch (err) {
       setMessage("সমস্যা হয়েছে: " + err.message);
@@ -226,22 +240,19 @@ if (error) throw error;
       loadApplications();
     }
   }
-async function loadUsers() {
-  setBusy(true);
 
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("id, full_name, role")
-    .order("full_name");
+  async function loadUsers() {
+    setBusy(true);
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id, full_name, role")
+      .order("full_name");
 
-  if (error) {
-    setMessage(error.message);
-  } else {
-    setUsers(data || []);
+    if (error) setMessage(error.message);
+    else setUsers(data || []);
+    setBusy(false);
   }
 
-  setBusy(false);
-}
   async function loadResults() {
     if (!profile?.student_id) {
       setMessage("তোমার Student ID এখনো অ্যাকাউন্টের সঙ্গে যুক্ত হয়নি।");
@@ -259,18 +270,153 @@ async function loadUsers() {
     else setResults(data || []);
   }
 
+  // STUDENT MANAGEMENT
+
+  async function loadBatches() {
+    const { data, error } = await supabase
+      .from("batches")
+      .select("id, name")
+      .order("name");
+
+    if (error) {
+      setMessage("Batch লোড করা যায়নি: " + error.message);
+    } else {
+      setBatches(data || []);
+    }
+  }
+
+  async function loadStudents() {
+    setBusy(true);
+
+    const { data, error } = await supabase
+      .from("students")
+      .select("*")
+      .order("full_name");
+
+    if (error) {
+      setMessage("Students লোড করা যায়নি: " + error.message);
+    } else {
+      setStudents(data || []);
+    }
+
+    setBusy(false);
+  }
+
+  function openNewStudent() {
+    setEditingStudent(null);
+    setStudentForm(emptyStudent);
+    setShowStudentForm(true);
+    setMessage("");
+  }
+
+  function editStudent(student) {
+    setEditingStudent(student.id);
+
+    setStudentForm({
+      full_name: student.full_name || "",
+      guardian_name: student.guardian_name || "",
+      guardian_phone: student.guardian_phone || "",
+      student_phone: student.student_phone || "",
+      address: student.address || "",
+      email: student.email || "",
+      monthly_fee: student.monthly_fee ?? "",
+      batch_id: student.batch_id || "",
+      admission_date: student.admission_date || "",
+      status: student.status || "active",
+      user_id: student.user_id || ""
+    });
+
+    setShowStudentForm(true);
+    setMessage("");
+  }
+
+  async function saveStudent(e) {
+    e.preventDefault();
+    setBusy(true);
+    setMessage("");
+
+    try {
+      const payload = {
+        full_name: studentForm.full_name.trim(),
+        guardian_name: studentForm.guardian_name.trim() || null,
+        guardian_phone: studentForm.guardian_phone.trim() || null,
+        student_phone: studentForm.student_phone.trim() || null,
+        address: studentForm.address.trim() || null,
+        email: studentForm.email.trim() || null,
+        monthly_fee: Number(studentForm.monthly_fee || 0),
+        batch_id: studentForm.batch_id || null,
+        admission_date: studentForm.admission_date || null,
+        status: studentForm.status,
+        user_id: studentForm.user_id || null
+      };
+
+      let query;
+
+      if (editingStudent) {
+        query = await supabase
+          .from("students")
+          .update(payload)
+          .eq("id", editingStudent);
+      } else {
+        query = await supabase
+          .from("students")
+          .insert(payload);
+      }
+
+      if (query.error) throw query.error;
+
+      setMessage(
+        editingStudent
+          ? "শিক্ষার্থীর তথ্য আপডেট হয়েছে।"
+          : "নতুন শিক্ষার্থী যোগ হয়েছে। Student Code স্বয়ংক্রিয়ভাবে তৈরি হয়েছে।"
+      );
+
+      setShowStudentForm(false);
+      setEditingStudent(null);
+      setStudentForm(emptyStudent);
+      await loadStudents();
+    } catch (err) {
+      setMessage("সমস্যা হয়েছে: " + err.message);
+    }
+
+    setBusy(false);
+  }
+
+  async function changeStudentStatus(student, status) {
+    setBusy(true);
+
+    const { error } = await supabase
+      .from("students")
+      .update({ status })
+      .eq("id", student.id);
+
+    if (error) {
+      setMessage(error.message);
+    } else {
+      setMessage("শিক্ষার্থীর অবস্থা পরিবর্তন হয়েছে।");
+      await loadStudents();
+    }
+
+    setBusy(false);
+  }
+
   function go(name) {
     setPage(name);
     setMessage("");
+
     if (name === "Admissions List" && isAdmin) loadApplications();
+    if (name === "User Management" && isAdmin) loadUsers();
+    if (name === "Students" && isAdmin) {
+      loadStudents();
+      loadBatches();
+    }
+    if (name === "Batches" && isAdmin) loadBatches();
     if (name === "My Results") loadResults();
   }
 
   const input = (label, key, type = "text", required = true) => (
     <label style={{ display: "block", marginBottom: 5 }}>
-      <span style={{ display: "block", marginBottom: 6 }}>
-        {label}
-      </span>
+      <span style={{ display: "block", marginBottom: 6 }}>{label}</span>
       <input
         style={field}
         type={type}
@@ -318,52 +464,45 @@ async function loadUsers() {
             <button style={primary} onClick={() => go("Dashboard")}>
               Dashboard
             </button>
+
             {isAdmin && (
-  <>
-    <button style={primary} onClick={() => go("Dashboard")}>
-      Admin Dashboard
-    </button>
+              <>
+                <button style={primary} onClick={() => go("User Management")}>
+                  Users
+                </button>
+                <button style={primary} onClick={() => go("Admissions List")}>
+                  Admissions
+                </button>
+                <button style={primary} onClick={() => go("Students")}>
+                  Students
+                </button>
+                <button style={primary} onClick={() => go("Batches")}>
+                  Batches
+                </button>
+                <button style={primary} onClick={() => go("Attendance")}>
+                  Attendance
+                </button>
+                <button style={primary} onClick={() => go("Fees & Payments")}>
+                  Fees & Payments
+                </button>
+                <button style={primary} onClick={() => go("Exams & Results")}>
+                  Exams & Results
+                </button>
 
-    <button style={primary} onClick={() => go("User Management")}>
-      Users
-    </button>
+                {profile?.role === "super_admin" && (
+                  <button style={primary} onClick={() => go("Admin Management")}>
+                    Admin Management
+                  </button>
+                )}
+              </>
+            )}
 
-    <button style={primary} onClick={() => go("Admissions List")}>
-      Admissions
-    </button>
-
-    <button style={primary} onClick={() => go("Students")}>
-      Students
-    </button>
-
-    <button style={primary} onClick={() => go("Batches")}>
-      Batches
-    </button>
-
-    <button style={primary} onClick={() => go("Attendance")}>
-      Attendance
-    </button>
-
-    <button style={primary} onClick={() => go("Fees & Payments")}>
-      Fees & Payments
-    </button>
-
-    <button style={primary} onClick={() => go("Exams & Results")}>
-      Exams & Results
-    </button>
-
-    {profile?.role === "super_admin" && (
-      <button style={primary} onClick={() => go("Admin Management")}>
-        Admin Management
-      </button>
-    )}
-  </>
-)}
             {!isAdmin && (
               <button style={primary} onClick={() => go("My Results")}>
                 My Results
               </button>
             )}
+
             <button style={primary} onClick={logout}>Logout</button>
           </>
         ) : (
@@ -391,9 +530,7 @@ async function loadUsers() {
               ...panel, padding: 35,
               background: "linear-gradient(120deg,#fff,#e6f1ff)"
             }}>
-              <h1 style={{ color: "#123b6a" }}>
-                Welcome to BRAINBOX
-              </h1>
+              <h1 style={{ color: "#123b6a" }}>Welcome to BRAINBOX</h1>
               <h3>A Competitive Modern Coaching Center</h3>
               <p>We Help You, You Help the Nation</p>
               <button style={primary} onClick={() => go("Admission")}>
@@ -542,28 +679,26 @@ async function loadUsers() {
             )}
           </section>
         )}
+
         {page === "User Management" && isAdmin && (
-  <section style={panel}>
-    <h2>User Management</h2>
+          <section style={panel}>
+            <h2>User Management</h2>
+            <button style={primary} onClick={loadUsers}>
+              Refresh Users
+            </button>
+            <h3>Total Registered Users: {users.length}</h3>
 
-    <button style={primary} onClick={loadUsers}>
-      Refresh Users
-    </button>
-
-    <h3>Total Registered Users: {users.length}</h3>
-
-    {users.map(u => (
-      <div key={u.id} style={{
-        padding: 14,
-        borderBottom: "1px solid #ddd"
-      }}>
-        <b>{u.full_name || "Unnamed User"}</b>
-        <p>Role: {u.role || "user"}</p>
-        <small>User ID: {u.id}</small>
-      </div>
-    ))}
-  </section>
-)}
+            {users.map(u => (
+              <div key={u.id} style={{
+                padding: 14, borderBottom: "1px solid #ddd"
+              }}>
+                <b>{u.full_name || "Unnamed User"}</b>
+                <p>Role: {u.role || "user"}</p>
+                <small>User ID: {u.id}</small>
+              </div>
+            ))}
+          </section>
+        )}
 
         {page === "Admissions List" && isAdmin && (
           <section style={panel}>
@@ -607,6 +742,255 @@ async function loadUsers() {
           </section>
         )}
 
+        {/* STUDENTS PAGE */}
+        {page === "Students" && isAdmin && (
+          <section style={panel}>
+            <h2>Student Management</h2>
+
+            <div style={{
+              display: "flex", gap: 10, flexWrap: "wrap",
+              marginBottom: 18
+            }}>
+              <button style={primary} onClick={openNewStudent}>
+                + Add New Student
+              </button>
+              <button style={primary} onClick={() => {
+                loadStudents();
+                loadBatches();
+              }}>
+                Refresh
+              </button>
+            </div>
+
+            {showStudentForm && (
+              <div style={{
+                ...panel, background: "#f5f9ff",
+                border: "1px solid #b9d4f2"
+              }}>
+                <h3>
+                  {editingStudent ? "Edit Student" : "Add New Student"}
+                </h3>
+
+                <form onSubmit={saveStudent}>
+                  <label>Student Name *</label>
+                  <input
+                    style={field}
+                    value={studentForm.full_name}
+                    onChange={e => setStudentForm({
+                      ...studentForm, full_name: e.target.value
+                    })}
+                    required
+                  />
+
+                  <label>Guardian Name</label>
+                  <input
+                    style={field}
+                    value={studentForm.guardian_name}
+                    onChange={e => setStudentForm({
+                      ...studentForm, guardian_name: e.target.value
+                    })}
+                  />
+
+                  <label>Guardian Phone</label>
+                  <input
+                    style={field}
+                    type="tel"
+                    value={studentForm.guardian_phone}
+                    onChange={e => setStudentForm({
+                      ...studentForm, guardian_phone: e.target.value
+                    })}
+                  />
+
+                  <label>Student Phone</label>
+                  <input
+                    style={field}
+                    type="tel"
+                    value={studentForm.student_phone}
+                    onChange={e => setStudentForm({
+                      ...studentForm, student_phone: e.target.value
+                    })}
+                  />
+
+                  <label>Address</label>
+                  <textarea
+                    style={field}
+                    rows="2"
+                    value={studentForm.address}
+                    onChange={e => setStudentForm({
+                      ...studentForm, address: e.target.value
+                    })}
+                  />
+
+                  <label>Email</label>
+                  <input
+                    style={field}
+                    type="email"
+                    value={studentForm.email}
+                    onChange={e => setStudentForm({
+                      ...studentForm, email: e.target.value
+                    })}
+                  />
+
+                  <label>Batch</label>
+                  <select
+                    style={field}
+                    value={studentForm.batch_id}
+                    onChange={e => setStudentForm({
+                      ...studentForm, batch_id: e.target.value
+                    })}
+                  >
+                    <option value="">Select Batch</option>
+                    {batches.map(b => (
+                      <option key={b.id} value={b.id}>{b.name}</option>
+                    ))}
+                  </select>
+
+                  <label>Monthly Fee (BDT)</label>
+                  <input
+                    style={field}
+                    type="number"
+                    min="0"
+                    value={studentForm.monthly_fee}
+                    onChange={e => setStudentForm({
+                      ...studentForm, monthly_fee: e.target.value
+                    })}
+                  />
+
+                  <label>Admission Date</label>
+                  <input
+                    style={field}
+                    type="date"
+                    value={studentForm.admission_date}
+                    onChange={e => setStudentForm({
+                      ...studentForm, admission_date: e.target.value
+                    })}
+                  />
+
+                  <label>Account User ID (Optional)</label>
+                  <input
+                    style={field}
+                    value={studentForm.user_id}
+                    onChange={e => setStudentForm({
+                      ...studentForm, user_id: e.target.value
+                    })}
+                    placeholder="Supabase User UUID"
+                  />
+
+                  <label>Status</label>
+                  <select
+                    style={field}
+                    value={studentForm.status}
+                    onChange={e => setStudentForm({
+                      ...studentForm, status: e.target.value
+                    })}
+                  >
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+
+                  <div style={{
+                    display: "flex", gap: 8, flexWrap: "wrap"
+                  }}>
+                    <button style={primary} disabled={busy}>
+                      {busy ? "Saving..." : "Save Student"}
+                    </button>
+                    <button
+                      type="button"
+                      style={{ ...primary, background: "#64748b" }}
+                      onClick={() => {
+                        setShowStudentForm(false);
+                        setEditingStudent(null);
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            <h3>Total Students: {students.length}</h3>
+
+            {students.length === 0 && (
+              <p>এখনো কোনো শিক্ষার্থী যোগ করা হয়নি।</p>
+            )}
+
+            {students.map(s => {
+              const batch = batches.find(b => b.id === s.batch_id);
+
+              return (
+                <article key={s.id} style={{
+                  padding: 15,
+                  borderBottom: "1px solid #ddd",
+                  marginBottom: 10
+                }}>
+                  <h3 style={{ marginBottom: 5 }}>{s.full_name}</h3>
+                  <p>
+                    <b>Student Code:</b> {s.student_code || "Not assigned"}
+                  </p>
+                  <p><b>Guardian:</b> {s.guardian_name || "—"}</p>
+                  <p><b>Guardian Phone:</b> {s.guardian_phone || "—"}</p>
+                  <p><b>Student Phone:</b> {s.student_phone || "—"}</p>
+                  <p><b>Batch:</b> {batch?.name || "Not assigned"}</p>
+                  <p><b>Monthly Fee:</b> ৳{s.monthly_fee || 0}</p>
+                  <p>
+                    <b>Status:</b>{" "}
+                    {s.status === "inactive" ? "Inactive" : "Active"}
+                  </p>
+
+                  <div style={{
+                    display: "flex", gap: 8, flexWrap: "wrap"
+                  }}>
+                    <button
+                      style={primary}
+                      onClick={() => editStudent(s)}
+                    >
+                      Edit
+                    </button>
+
+                    {s.status === "inactive" ? (
+                      <button
+                        style={{ ...primary, background: "#16845b" }}
+                        onClick={() => changeStudentStatus(s, "active")}
+                        disabled={busy}
+                      >
+                        Activate
+                      </button>
+                    ) : (
+                      <button
+                        style={{ ...primary, background: "#b42318" }}
+                        onClick={() => changeStudentStatus(s, "inactive")}
+                        disabled={busy}
+                      >
+                        Deactivate
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        )}
+
+        {/* BATCHES PAGE */}
+        {page === "Batches" && isAdmin && (
+          <section style={panel}>
+            <h2>Batches</h2>
+            <button style={primary} onClick={loadBatches}>Refresh</button>
+
+            {batches.length === 0 && <p>কোনো Batch পাওয়া যায়নি।</p>}
+
+            {batches.map(b => (
+              <div key={b.id} style={{
+                padding: 14, borderBottom: "1px solid #ddd"
+              }}>
+                <b>{b.name}</b>
+                <p><small>{b.id}</small></p>
+              </div>
+            ))}
+          </section>
+        )}
+
         {page === "My Results" && user && (
           <section style={panel}>
             <h2>My Published Results</h2>
@@ -622,12 +1006,13 @@ async function loadUsers() {
             ))}
           </section>
         )}
+
       </main>
 
       <footer style={{
         textAlign: "center", padding: 20, color: "#64748b"
       }}>
-        © 2026 BRAINBOX Coaching Center
+        © 2027 BRAINBOX Coaching Center
       </footer>
     </div>
   );
