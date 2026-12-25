@@ -194,13 +194,11 @@ const [users, setUsers] = useState([]);
         ...(photoPath ? { photo_url: photoPath } : {})
       };
 
-      const { data, error } = await supabase
-        .from("admission_applications")
-        .insert(payload)
-        .select("application_no")
-        .single();
+      const { error } = await supabase
+  .from("admission_applications")
+  .insert(payload);
 
-      if (error) throw error;
+if (error) throw error;
 
       setMessage(
         `আবেদন সফলভাবে জমা হয়েছে। আবেদন নম্বর: ${data.application_no}`
