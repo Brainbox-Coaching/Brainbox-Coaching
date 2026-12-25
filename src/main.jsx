@@ -52,9 +52,7 @@ const [users, setUsers] = useState([]);
     payment_amount: ""
   });
   const [photo, setPhoto] = useState(null);
-{page === "Admin Management" &&
- profile?.role === "super_admin" && (
-  <section style={panel}>
+
     <h2>Admin Management</h2>
 
     <p>Super Admin: You</p>
@@ -200,9 +198,7 @@ const [users, setUsers] = useState([]);
 
 if (error) throw error;
 
-      setMessage(
-        `আবেদন সফলভাবে জমা হয়েছে। আবেদন নম্বর: ${data.application_no}`
-      );
+      setMessage("আবেদন সফলভাবে জমা হয়েছে। BRAINBOX কর্তৃপক্ষের সঙ্গে যোগাযোগ করুন।");
 
       setForm({
         full_name: "", guardian_name: "", phone: "",
