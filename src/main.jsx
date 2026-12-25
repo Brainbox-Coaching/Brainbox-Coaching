@@ -37,7 +37,7 @@ function App() {
   const [mode, setMode] = useState("login");
   const [applications, setApplications] = useState([]);
   const [results, setResults] = useState([]);
-
+const [users, setUsers] = useState([]);
   const [form, setForm] = useState({
     full_name: "",
     guardian_name: "",
@@ -52,7 +52,23 @@ function App() {
     payment_amount: ""
   });
   const [photo, setPhoto] = useState(null);
+{page === "Admin Management" &&
+ profile?.role === "super_admin" && (
+  <section style={panel}>
+    <h2>Admin Management</h2>
 
+    <p>Super Admin: You</p>
+
+    <p>
+      Current Role: {profile.role}
+    </p>
+
+    <p>
+      দ্বিতীয় Admin নিয়োগের ব্যবস্থা পরবর্তী ধাপে
+      নিরাপদভাবে যুক্ত করা হবে।
+    </p>
+  </section>
+)}
   const isAdmin = ["super_admin", "admin"].includes(profile?.role);
 
   async function loadProfile(id) {
@@ -229,7 +245,22 @@ function App() {
       loadApplications();
     }
   }
+async function loadUsers() {
+  setBusy(true);
 
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, full_name, role")
+    .order("full_name");
+
+  if (error) {
+    setMessage(error.message);
+  } else {
+    setUsers(data || []);
+  }
+
+  setBusy(false);
+}
   async function loadResults() {
     if (!profile?.student_id) {
       setMessage("তোমার Student ID এখনো অ্যাকাউন্টের সঙ্গে যুক্ত হয়নি।");
@@ -307,10 +338,46 @@ function App() {
               Dashboard
             </button>
             {isAdmin && (
-              <button style={primary} onClick={() => go("Admissions List")}>
-                Applications
-              </button>
-            )}
+  <>
+    <button style={primary} onClick={() => go("Dashboard")}>
+      Admin Dashboard
+    </button>
+
+    <button style={primary} onClick={() => go("User Management")}>
+      Users
+    </button>
+
+    <button style={primary} onClick={() => go("Admissions List")}>
+      Admissions
+    </button>
+
+    <button style={primary} onClick={() => go("Students")}>
+      Students
+    </button>
+
+    <button style={primary} onClick={() => go("Batches")}>
+      Batches
+    </button>
+
+    <button style={primary} onClick={() => go("Attendance")}>
+      Attendance
+    </button>
+
+    <button style={primary} onClick={() => go("Fees & Payments")}>
+      Fees & Payments
+    </button>
+
+    <button style={primary} onClick={() => go("Exams & Results")}>
+      Exams & Results
+    </button>
+
+    {profile?.role === "super_admin" && (
+      <button style={primary} onClick={() => go("Admin Management")}>
+        Admin Management
+      </button>
+    )}
+  </>
+)}
             {!isAdmin && (
               <button style={primary} onClick={() => go("My Results")}>
                 My Results
@@ -494,6 +561,28 @@ function App() {
             )}
           </section>
         )}
+        {page === "User Management" && isAdmin && (
+  <section style={panel}>
+    <h2>User Management</h2>
+
+    <button style={primary} onClick={loadUsers}>
+      Refresh Users
+    </button>
+
+    <h3>Total Registered Users: {users.length}</h3>
+
+    {users.map(u => (
+      <div key={u.id} style={{
+        padding: 14,
+        borderBottom: "1px solid #ddd"
+      }}>
+        <b>{u.full_name || "Unnamed User"}</b>
+        <p>Role: {u.role || "user"}</p>
+        <small>User ID: {u.id}</small>
+      </div>
+    ))}
+  </section>
+)}
 
         {page === "Admissions List" && isAdmin && (
           <section style={panel}>
