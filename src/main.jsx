@@ -204,15 +204,16 @@ function App() {
       }
 
       const payload = {
-        ...form,
-        email: user?.email || null,
-        monthly_fee: Number(form.monthly_fee || 0),
-        payment_amount: Number(form.payment_amount || 0),
-        payment_status:
-          form.payment_method === "direct" ? "pending" :
-          form.transaction_id ? "submitted" : "pending",
-        ...(photoPath ? { photo_url: photoPath } : {})
-      };
+  ...form,
+  email: form.email?.trim() || user?.email || null,
+  monthly_fee: Number(form.monthly_fee || 0),
+  admission_fee: Number(form.admission_fee || 0),
+  payment_amount: Number(form.payment_amount || 0),
+  payment_status:
+    form.payment_method === "direct" ? "pending" :
+    form.transaction_id ? "submitted" : "pending",
+  ...(photoPath ? { photo_url: photoPath } : {})
+};
 
       const { error } = await supabase
         .from("admission_applications")
