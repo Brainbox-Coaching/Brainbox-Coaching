@@ -252,17 +252,84 @@ setPhoto(null);
   }
 
   async function updateApplication(id, status) {
-    const { error } = await supabase
-      .from("admission_applications")
-      .update({ status })
-      .eq("id", id);
+  try {
+    if (status === "approved") {
+      // আবেদনটির তথ্য সংগ্রহ
+      const { data: app, error: fetchError } = await supabase
+        .from("admission_applications")
+        .select("*")
+        .eq("id", id)
+        .single();
 
-    if (error) setMessage(error.message);
-    else {
+      if (fetchError) throw fetchError;
+
+      // আগে থেকেই যুক্ত হয়েছে কি না পরীক্ষা
+      if (app.student_code) {
+        setMessage("এই শিক্ষার্থী ইতোমধ্যে ভর্তি হয়েছে।");
+        return;
+      }
+
+      // পছন্দের ব্যাচ খোঁজা
+      let batchId = null;
+
+      if (app.batch_preference) {
+        const { data: batch } = await supabase
+          .from("batches")
+          .select("id")
+          .eq("name", app.batch_preference)
+          .maybeSingle();
+
+        batchId = batch?.id || null;
+      }
+
+      // Students টেবিলে যুক্ত করা
+      const { data: student, error: studentError } = await supabase
+        .from("students")
+        .insert({
+          full_name: app.full_name,
+          guardian_name: app.guardian_name,
+          guardian_phone: app.phone,
+          student_phone: app.student_phone || null,
+          address: app.address,
+          email: app.email,
+          monthly_fee: app.monthly_fee || 0,
+          batch_id: batchId
+        })
+        .select("id, student_code")
+        .single();
+
+      if (studentError) throw studentError;
+
+      // আবেদন Approved এবং Student Code সংরক্ষণ
+      const { error: updateError } = await supabase
+        .from("admission_applications")
+        .update({
+          status: "approved",
+          student_code: student.student_code
+        })
+        .eq("id", id);
+
+      if (updateError) throw updateError;
+
+      setMessage("ভর্তি অনুমোদিত! Student Code: " + student.student_code);
+
+    } else {
+      const { error } = await supabase
+        .from("admission_applications")
+        .update({ status })
+        .eq("id", id);
+
+      if (error) throw error;
+
       setMessage("আবেদনের অবস্থা পরিবর্তন হয়েছে।");
-      loadApplications();
     }
+
+    loadApplications();
+
+  } catch (err) {
+    setMessage("সমস্যা হয়েছে: " + err.message);
   }
+}
 
   async function loadUsers() {
     setBusy(true);
