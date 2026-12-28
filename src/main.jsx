@@ -87,6 +87,10 @@ function App() {
   const [showStudentForm, setShowStudentForm] = useState(false);
 
   const [form, setForm] = useState(emptyAdmission);
+  const [paymentSettings, setPaymentSettings] = useState({
+  bkash_number: "",
+  nagad_number: ""
+});
   const [photo, setPhoto] = useState(null);
 
   const isAdmin = ["super_admin", "admin"].includes(profile?.role);
