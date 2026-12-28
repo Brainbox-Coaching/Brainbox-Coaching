@@ -619,65 +619,86 @@ function App() {
         )}
 
         {page === "Admission" && (
-          <section style={panel}>
-            <h2>Online Student Admission</h2>
-            <p>ভর্তির জন্য নিচের তথ্যগুলো পূরণ করুন।</p>
+  <section style={panel}>
+    <h2>Online Student Admission</h2>
+    <p>ভর্তির জন্য নিচের তথ্যগুলো পূরণ করুন।</p>
 
-            <form onSubmit={submitAdmission}>
-              {input("Student Name", "full_name")}
-              {input("Guardian Name", "guardian_name")}
-              {input("Mobile Number", "phone", "tel")}
-              {input("Address", "address")}
-              {input("Class", "class_name")}
-              {input("Preferred Batch", "batch_preference", "text", false)}
-              {input("Monthly Fee (BDT)", "monthly_fee", "number", false)}
+    <form onSubmit={submitAdmission}>
+      {input("Student Name / শিক্ষার্থীর নাম", "full_name")}
+      {input("Date of Birth / জন্মতারিখ", "date_of_birth", "date", false)}
 
-              <label style={{ display: "block", marginBottom: 6 }}>
-                Payment Method
-              </label>
-              <select
-                style={field}
-                value={form.payment_method}
-                onChange={e => setForm({
-                  ...form, payment_method: e.target.value
-                })}
-              >
-                <option value="direct">Direct Cash</option>
-                <option value="bkash">bKash</option>
-                <option value="nagad">Nagad</option>
-              </select>
+      <label style={{ display: "block", marginBottom: 6 }}>
+        Gender / লিঙ্গ
+      </label>
+      <select
+        style={field}
+        value={form.gender}
+        onChange={e => setForm({ ...form, gender: e.target.value })}
+      >
+        <option value="">Select Gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+      </select>
 
-              {form.payment_method !== "direct" && (
-                <>
-                  {input("Sender Mobile Number", "payment_number", "tel", false)}
-                  {input("Transaction ID", "transaction_id", "text", false)}
-                </>
-              )}
+      {input("Father's Name / পিতার নাম", "father_name")}
+      {input("Mother's Name / মাতার নাম", "mother_name")}
+      {input("Guardian Name / অভিভাবকের নাম", "guardian_name")}
+      {input("Guardian Relation / সম্পর্ক", "guardian_relation", "text", false)}
+      {input("Guardian Mobile / অভিভাবকের মোবাইল", "phone", "tel")}
+      {input("Student Mobile / শিক্ষার্থীর মোবাইল", "student_phone", "tel", false)}
+      {input("Email Address", "email", "email", false)}
+      {input("Address / ঠিকানা", "address")}
+      {input("Class / শ্রেণি", "class_name")}
+      {input("Preferred Batch / পছন্দের ব্যাচ", "batch_preference", "text", false)}
+      {input("Previous Institution / পূর্ববর্তী প্রতিষ্ঠান", "previous_institution", "text", false)}
+      {input("Admission Fee (BDT) / ভর্তি ফি", "admission_fee", "number", false)}
+      {input("Monthly Fee (BDT) / মাসিক বেতন", "monthly_fee", "number", false)}
 
-              {input("Payment Amount (BDT)", "payment_amount", "number", false)}
+      <h3>Payment Information / পেমেন্ট তথ্য</h3>
 
-              <label style={{ display: "block", marginBottom: 6 }}>
-                Student Photo (Optional)
-              </label>
-              <input
-                style={field}
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={e => setPhoto(e.target.files?.[0] || null)}
-              />
+      <label style={{ display: "block", marginBottom: 6 }}>
+        Payment Method
+      </label>
+      <select
+        style={field}
+        value={form.payment_method}
+        onChange={e => setForm({ ...form, payment_method: e.target.value })}
+      >
+        <option value="direct">Direct Cash</option>
+        <option value="bkash">bKash</option>
+        <option value="nagad">Nagad</option>
+      </select>
 
-              {!user && (
-                <p style={{ color: "#a15c00" }}>
-                  ছবি আপলোড করতে আগে Login করুন। Login ছাড়াও আবেদন করা যাবে।
-                </p>
-              )}
+      {form.payment_method !== "direct" && (
+        <>
+          {input("Sender Mobile Number / টাকা পাঠানোর নম্বর", "payment_number", "tel", false)}
+          {input("Transaction ID / ট্রানজেকশন আইডি", "transaction_id", "text", false)}
+        </>
+      )}
 
-              <button style={primary} disabled={busy}>
-                {busy ? "Submitting..." : "Submit Admission Application"}
-              </button>
-            </form>
-          </section>
-        )}
+      {input("Payment Amount (BDT)", "payment_amount", "number", false)}
+
+      <h3>Student Photo / শিক্ষার্থীর ছবি</h3>
+      <input
+        style={field}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={e => setPhoto(e.target.files?.[0] || null)}
+      />
+
+      {!user && (
+        <p style={{ color: "#a15c00" }}>
+          ছবি আপলোড করতে আগে Login করুন। Login ছাড়াও আবেদন করা যাবে।
+        </p>
+      )}
+
+      <button style={primary} disabled={busy}>
+        {busy ? "Submitting..." : "Submit Admission Application"}
+      </button>
+    </form>
+  </section>
+)}
 
         {page === "Dashboard" && user && (
           <section style={panel}>
