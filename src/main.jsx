@@ -24,13 +24,30 @@ const panel = {
   border: "1px solid #e5eaf2", marginBottom: 18
 };
 
+
 const emptyAdmission = {
-  full_name: "", guardian_name: "", phone: "",
-  address: "", class_name: "", batch_preference: "",
-  monthly_fee: "", payment_method: "direct",
-  payment_number: "", transaction_id: "",
+  full_name: "",
+  date_of_birth: "",
+  gender: "",
+  father_name: "",
+  mother_name: "",
+  guardian_name: "",
+  guardian_relation: "",
+  phone: "",
+  student_phone: "",
+  email: "",
+  address: "",
+  class_name: "",
+  batch_preference: "",
+  previous_institution: "",
+  admission_fee: "",
+  monthly_fee: "",
+  payment_method: "direct",
+  payment_number: "",
+  transaction_id: "",
   payment_amount: ""
 };
+
 
 const emptyStudent = {
   full_name: "",
