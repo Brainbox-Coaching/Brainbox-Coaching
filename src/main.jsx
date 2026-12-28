@@ -110,6 +110,7 @@ function App() {
   }
 
   useEffect(() => {
+    loadPaymentSettings();
     let mounted = true;
 
     supabase.auth.getSession().then(({ data }) => {
@@ -254,7 +255,33 @@ setPhoto(null);
     else setApplications(data || []);
     setBusy(false);
   }
+async function loadPaymentSettings() {
+  const { data, error } = await supabase
+    .from("payment_settings")
+    .select("bkash_number, nagad_number")
+    .eq("id", 1)
+    .single();
 
+  if (!error && data) {
+    setPaymentSettings(data);
+  }
+}
+  async function savePaymentSettings() {
+  const { error } = await supabase
+    .from("payment_settings")
+    .update({
+      bkash_number: paymentSettings.bkash_number,
+      nagad_number: paymentSettings.nagad_number,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", 1);
+
+  if (error) {
+    setMessage("সমস্যা: " + error.message);
+  } else {
+    setMessage("bKash ও Nagad নম্বর সংরক্ষণ হয়েছে।");
+  }
+}
   async function updateApplication(id, status) {
   try {
     if (status === "approved") {
@@ -732,7 +759,15 @@ setPhoto(null);
       {input("Monthly Fee (BDT) / মাসিক বেতন", "monthly_fee", "number", false)}
 
       <h3>Payment Information / পেমেন্ট তথ্য</h3>
-
+<div style={{
+  padding: 12,
+  marginBottom: 12,
+  background: "#eef5ff",
+  borderRadius: 8
+}}>
+  <p> bKash Number: <strong>{paymentSettings.bkash_number || "Not set yet"}</strong></p>
+  <p> Nagad Number: <strong>{paymentSettings.nagad_number || "Not set yet"}</strong></p>
+</div>
       <label style={{ display: "block", marginBottom: 6 }}>
         Payment Method
       </label>
@@ -788,13 +823,60 @@ setPhoto(null);
                 <button style={primary} onClick={() => go("Admissions List")}>
                   View Admission Applications
                 </button>
+                <button
+  style={primary}
+  onClick={() => go("Admin Settings")}
+>
+  Admin Settings
+</button>
               </>
             ) : (
               <p>তুমি একজন General User / Student হিসেবে লগইন করেছ।</p>
             )}
           </section>
         )}
+        
+{page === "Admin Settings" && isAdmin && (
+  <section style={panel}>
+    <h2>Admin Settings</h2>
+    <h3>Payment Numbers</h3>
 
+    <label style={{ display: "block", marginBottom: 6 }}>
+      bKash Number
+    </label>
+    <input
+      style={field}
+      type="tel"
+      placeholder="bKash Number"
+      value={paymentSettings.bkash_number}
+      onChange={e => setPaymentSettings({
+        ...paymentSettings,
+        bkash_number: e.target.value
+      })}
+    />
+
+    <label style={{ display: "block", marginBottom: 6 }}>
+      Nagad Number
+    </label>
+    <input
+      style={field}
+      type="tel"
+      placeholder="Nagad Number"
+      value={paymentSettings.nagad_number}
+      onChange={e => setPaymentSettings({
+        ...paymentSettings,
+        nagad_number: e.target.value
+      })}
+    />
+
+    <button
+      style={primary}
+      onClick={savePaymentSettings}
+    >
+      Save Payment Numbers
+    </button>
+  </section>
+)}
         {page === "User Management" && isAdmin && (
           <section style={panel}>
             <h2>User Management</h2>
