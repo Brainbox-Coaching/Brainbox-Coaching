@@ -215,18 +215,23 @@ function App() {
   ...(photoPath ? { photo_url: photoPath } : {})
 };
 
-      const { error } = await supabase
-        .from("admission_applications")
-        .insert(payload);
+      const { data: application, error } = await supabase
+  .from("admission_applications")
+  .insert(payload)
+  .select("id, application_no")
+  .single();
 
-      if (error) throw error;
+if (error) throw error;
 
-      setMessage(
-        "আবেদন সফলভাবে জমা হয়েছে। BRAINBOX কর্তৃপক্ষের সঙ্গে যোগাযোগ করুন।"
-      );
+setMessage(
+  `আবেদন সফলভাবে জমা হয়েছে। Application ID: ${
+    application.application_no || application.id
+  }`
+);
 
-      setForm(emptyAdmission);
-      setPhoto(null);
+setForm(emptyAdmission);
+setPhoto(null);
+setPhoto(null);
     } catch (err) {
       setMessage("সমস্যা হয়েছে: " + err.message);
     }
