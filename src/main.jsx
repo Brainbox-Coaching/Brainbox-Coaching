@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from "react";
+import logo from "./brain_box_logo_round.png";
 import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import "./style.css";
@@ -566,7 +567,7 @@ async function loadPaymentSettings() {
         textAlign: "center"
       }}>
         <img
-          src="/brain_box_logo_round.png"
+          src={logo}
           alt="BRAINBOX Logo"
           style={{
             width: 100,
