@@ -614,7 +614,7 @@ async function loadPaymentSettings() {
   @media print {
     @page {
       size: A4 portrait;
-      margin: 8mm;
+      margin: 5mm;
     }
 
     body * {
