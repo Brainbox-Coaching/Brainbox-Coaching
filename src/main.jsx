@@ -633,7 +633,10 @@ async function loadPaymentSettings() {
       top: 0 !important;
       width: 100% !important;
       height: auto !important;
-      overflow: visible !important;
+max-height: none !important;
+overflow: hidden !important;
+break-after: avoid !important;
+page-break-after: avoid !important;
       background: white !important;
       color: #111 !important;
       z-index: 999999 !important;
