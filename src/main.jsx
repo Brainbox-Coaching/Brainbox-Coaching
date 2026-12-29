@@ -592,28 +592,30 @@ async function loadPaymentSettings() {
 
   @media print {
     @page {
-  size: A4 portrait;
-  margin: 8mm;
-}
+      size: A4 portrait;
+      margin: 8mm;
+    }
 
     body * {
-      visibility: hidden;
+      visibility: hidden !important;
     }
 
     .print-only,
     .print-only * {
-      visibility: visible;
+      visibility: visible !important;
     }
 
     .print-only {
       display: block !important;
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      color: #111;
-      background: white;
-      font-family: Arial, sans-serif;
+      position: fixed !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
+      background: white !important;
+      color: #111 !important;
+      z-index: 999999 !important;
     }
   }
 `}</style>
