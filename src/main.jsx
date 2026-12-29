@@ -710,7 +710,7 @@ page-break-after: avoid !important;
       <p><b>Gender:</b> {selectedApplicationToPrint.gender || "—"}</p>
       <p><b>Class:</b> {selectedApplicationToPrint.class_name || "—"}</p>
       <p><b>Batch:</b> {selectedApplicationToPrint.batch_preference || "—"}</p>
-      <p><b>Previous Institution:</b> {selectedApplicationToPrint.previous_institution || "—"}</p>
+      <p><b>School Name:</b> {selectedApplicationToPrint.previous_institution || "—"}</p>
     </div>
 
     <h3 style={printHeading}>02. GUARDIAN INFORMATION</h3>
@@ -962,7 +962,7 @@ page-break-after: avoid !important;
       {input("Address / ঠিকানা", "address")}
       {input("Class / শ্রেণি", "class_name")}
       {input("Preferred Batch / পছন্দের ব্যাচ", "batch_preference", "text", false)}
-      {input("Previous Institution / পূর্ববর্তী প্রতিষ্ঠান", "previous_institution", "text", false)}
+      {input("School Name / স্কুলের নাম", "previous_institution", "text", false)}
       {input("Admission Fee (BDT) / ভর্তি ফি", "admission_fee", "number", false)}
       {input("Monthly Fee (BDT) / মাসিক বেতন", "monthly_fee", "number", false)}
 
