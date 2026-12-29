@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import logo from "./brain_box_logo_round.png";
+import logo from "./Brain_Box_logo_round.png";
 import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import "./style.css";
