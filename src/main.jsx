@@ -628,7 +628,7 @@ async function loadPaymentSettings() {
 
     .print-only {
       display: block !important;
-      position: fixed !important;
+      position: static !important;
       left: 0 !important;
       top: 0 !important;
       width: 100% !important;
