@@ -559,14 +559,28 @@ async function loadPaymentSettings() {
       minHeight: "100vh", background: "#f1f5fb",
       color: "#1e293b", fontFamily: "Arial, sans-serif"
     }}>
-      <header style={{
-        background: "#102e59", color: "white",
-        padding: "18px 22px"
+            <header style={{
+        background: "#102e59",
+        color: "white",
+        padding: "18px 22px",
+        textAlign: "center"
       }}>
+        <img
+          src="/brainbox-logo.png"
+          alt="BRAINBOX Logo"
+          style={{
+            width: 100,
+            height: 100,
+            objectFit: "contain",
+            marginBottom: 5
+          }}
+        />
         <h2 style={{ margin: 0, letterSpacing: 2 }}>BRAINBOX</h2>
-        <small>A Competitive Modern Coaching Center</small>
-        <div style={{ marginTop: 7, fontSize: 12 }}>
-          We Help You, You Help the Nation
+        <div style={{ fontSize: 15, marginTop: 4 }}>
+          An Innovative Learning Academy
+        </div>
+        <div style={{ fontSize: 11, marginTop: 3, color: "#d8e7fa" }}>
+          (We Help You, You Help the Nation)
         </div>
       </header>
 
