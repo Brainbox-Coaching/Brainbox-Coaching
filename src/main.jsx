@@ -592,9 +592,9 @@ async function loadPaymentSettings() {
 
   @media print {
     @page {
-      size: A4;
-      margin: 15mm;
-    }
+  size: A4 portrait;
+  margin: 8mm;
+}
 
     body * {
       visibility: hidden;
@@ -618,48 +618,137 @@ async function loadPaymentSettings() {
   }
 `}</style>
 
+
 {selectedApplicationToPrint && (
-  <div className="print-only">
-    <div style={{ textAlign: "center", borderBottom: "2px solid #102e59", paddingBottom: 12 }}>
-      <img src={logo} alt="BRAINBOX" style={{ width: 75 }} />
-      <h1 style={{ margin: 5 }}>BRAINBOX</h1>
-      <p>An Innovative Learning Academy</p>
-      <h2>Student Admission Application</h2>
+  <div className="print-only" style={{
+    width: "100%",
+    boxSizing: "border-box",
+    padding: "12px",
+    fontFamily: "Arial, sans-serif",
+    fontSize: "11px",
+    color: "#172b4d",
+    lineHeight: 1.35
+  }}>
+    <div style={{
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 12,
+      borderBottom: "3px solid #1765b0",
+      paddingBottom: 9
+    }}>
+      <img src={logo} alt="BRAINBOX" style={{
+        width: 65, height: 65, objectFit: "contain"
+      }} />
+      <div style={{ textAlign: "center" }}>
+        <h1 style={{
+          margin: 0, fontSize: 25, letterSpacing: 3,
+          color: "#102e59"
+        }}>BRAINBOX</h1>
+        <p style={{ margin: "3px 0", fontSize: 11 }}>
+          An Innovative Learning Academy
+        </p>
+        <p style={{ margin: 0, fontSize: 9 }}>
+          (We Help You, You Help the Nation)
+        </p>
+      </div>
     </div>
 
-    <h3>Student Information</h3>
-    <p>Name: {selectedApplicationToPrint.full_name}</p>
-    <p>Date of Birth: {selectedApplicationToPrint.date_of_birth}</p>
-    <p>Gender: {selectedApplicationToPrint.gender}</p>
-    <p>Class: {selectedApplicationToPrint.class_name}</p>
-    <p>Batch: {selectedApplicationToPrint.batch_preference}</p>
-    <p>Previous Institution: {selectedApplicationToPrint.previous_institution}</p>
+    <h2 style={{
+      textAlign: "center",
+      fontSize: 16,
+      margin: "12px 0",
+      color: "#102e59"
+    }}>
+      STUDENT ADMISSION FORM
+    </h2>
 
-    <h3>Guardian Information</h3>
-    <p>Father: {selectedApplicationToPrint.father_name}</p>
-    <p>Mother: {selectedApplicationToPrint.mother_name}</p>
-    <p>Guardian: {selectedApplicationToPrint.guardian_name}</p>
-    <p>Relation: {selectedApplicationToPrint.guardian_relation}</p>
-    <p>Guardian Phone: {selectedApplicationToPrint.phone}</p>
-    <p>Student Phone: {selectedApplicationToPrint.student_phone}</p>
-    <p>Email: {selectedApplicationToPrint.email}</p>
-    <p>Address: {selectedApplicationToPrint.address}</p>
+    <div style={{
+      display: "flex",
+      justifyContent: "space-between",
+      padding: "7px 10px",
+      background: "#eaf2fc",
+      border: "1px solid #cbd9eb",
+      marginBottom: 10
+    }}>
+      <strong>Application ID: {selectedApplicationToPrint.application_no || selectedApplicationToPrint.id}</strong>
+      <strong>Status: {selectedApplicationToPrint.status || "Pending"}</strong>
+    </div>
 
-    <h3>Payment Information</h3>
-    <p>Application ID: {selectedApplicationToPrint.application_no}</p>
-    <p>Admission Fee: {selectedApplicationToPrint.admission_fee} BDT</p>
-    <p>Monthly Fee: {selectedApplicationToPrint.monthly_fee} BDT</p>
-    <p>Payment Method: {selectedApplicationToPrint.payment_method}</p>
-    <p>Sender Number: {selectedApplicationToPrint.payment_number}</p>
-    <p>Transaction ID: {selectedApplicationToPrint.transaction_id}</p>
-    <p>Payment Amount: {selectedApplicationToPrint.payment_amount} BDT</p>
-    <p>Payment Status: {selectedApplicationToPrint.payment_status}</p>
+    <h3 style={printHeading}>01. STUDENT INFORMATION</h3>
+    <div style={printGrid}>
+      <p><b>Student Name:</b> {selectedApplicationToPrint.full_name || "—"}</p>
+      <p><b>Date of Birth:</b> {selectedApplicationToPrint.date_of_birth || "—"}</p>
+      <p><b>Gender:</b> {selectedApplicationToPrint.gender || "—"}</p>
+      <p><b>Class:</b> {selectedApplicationToPrint.class_name || "—"}</p>
+      <p><b>Batch:</b> {selectedApplicationToPrint.batch_preference || "—"}</p>
+      <p><b>Previous Institution:</b> {selectedApplicationToPrint.previous_institution || "—"}</p>
+    </div>
 
-    <br />
-    <p>Applicant Signature: __________________</p>
-    <p>Authorized Signature: __________________</p>
+    <h3 style={printHeading}>02. GUARDIAN INFORMATION</h3>
+    <div style={printGrid}>
+      <p><b>Father's Name:</b> {selectedApplicationToPrint.father_name || "—"}</p>
+      <p><b>Mother's Name:</b> {selectedApplicationToPrint.mother_name || "—"}</p>
+      <p><b>Guardian Name:</b> {selectedApplicationToPrint.guardian_name || "—"}</p>
+      <p><b>Relation:</b> {selectedApplicationToPrint.guardian_relation || "—"}</p>
+      <p><b>Guardian Phone:</b> {selectedApplicationToPrint.phone || "—"}</p>
+      <p><b>Student Phone:</b> {selectedApplicationToPrint.student_phone || "—"}</p>
+      <p><b>Email:</b> {selectedApplicationToPrint.email || "—"}</p>
+      <p><b>Address:</b> {selectedApplicationToPrint.address || "—"}</p>
+    </div>
+
+    <h3 style={printHeading}>03. PAYMENT INFORMATION</h3>
+    <table style={{
+      width: "100%",
+      borderCollapse: "collapse",
+      marginBottom: 12
+    }}>
+      <tbody>
+        <tr>
+          <td style={printCell}><b>Admission Fee:</b> {selectedApplicationToPrint.admission_fee || 0} BDT</td>
+          <td style={printCell}><b>Monthly Fee:</b> {selectedApplicationToPrint.monthly_fee || 0} BDT</td>
+        </tr>
+        <tr>
+          <td style={printCell}><b>Payment Method:</b> {selectedApplicationToPrint.payment_method || "—"}</td>
+          <td style={printCell}><b>Payment Amount:</b> {selectedApplicationToPrint.payment_amount || 0} BDT</td>
+        </tr>
+        <tr>
+          <td style={printCell}><b>Sender Number:</b> {selectedApplicationToPrint.payment_number || "—"}</td>
+          <td style={printCell}><b>Transaction ID:</b> {selectedApplicationToPrint.transaction_id || "—"}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style={{
+      border: "1px solid #cbd9eb",
+      padding: 8,
+      marginTop: 8
+    }}>
+      <b>Payment Status:</b> {selectedApplicationToPrint.payment_status || "Pending"}
+    </div>
+
+    <div style={{
+      display: "flex",
+      justifyContent: "space-between",
+      marginTop: 55,
+      textAlign: "center"
+    }}>
+      <div>____________________<br />Applicant Signature</div>
+      <div>____________________<br />Authorized Signature</div>
+    </div>
+
+    <p style={{
+      textAlign: "center",
+      borderTop: "1px solid #cbd9eb",
+      paddingTop: 7,
+      marginTop: 18,
+      fontSize: 9
+    }}>
+      BRAINBOX — An Innovative Learning Academy
+    </p>
   </div>
 )}
+
 
       <nav style={{
         display: "flex", gap: 8, flexWrap: "wrap",
