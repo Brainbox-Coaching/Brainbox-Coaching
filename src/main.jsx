@@ -25,6 +25,27 @@ const panel = {
   border: "1px solid #e5eaf2", marginBottom: 18
 };
 
+const printHeading = {
+  background: "#eaf2fc",
+  color: "#102e59",
+  padding: "6px 9px",
+  margin: "10px 0 6px",
+  fontSize: 12,
+  borderLeft: "3px solid #1765b0"
+};
+
+const printGrid = {
+  display: "grid",
+  gridTemplateColumns: "1fr 1fr",
+  gap: "3px 14px",
+  marginBottom: 8
+};
+
+const printCell = {
+  border: "1px solid #cbd9eb",
+  padding: 7,
+  fontSize: 10
+};
 
 const emptyAdmission = {
   full_name: "",
