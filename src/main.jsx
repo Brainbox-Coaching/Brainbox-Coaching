@@ -78,6 +78,7 @@ function App() {
   const [mode, setMode] = useState("login");
 
   const [applications, setApplications] = useState([]);
+  const [selectedApplicationToPrint, setSelectedApplicationToPrint] = useState(null);
   const [results, setResults] = useState([]);
   const [users, setUsers] = useState([]);
 
@@ -584,6 +585,81 @@ async function loadPaymentSettings() {
           (We Help You, You Help the Nation)
         </div>
       </header>
+      <style>{`
+  .print-only {
+    display: none;
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 15mm;
+    }
+
+    body * {
+      visibility: hidden;
+    }
+
+    .print-only,
+    .print-only * {
+      visibility: visible;
+    }
+
+    .print-only {
+      display: block !important;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      color: #111;
+      background: white;
+      font-family: Arial, sans-serif;
+    }
+  }
+`}</style>
+
+{selectedApplicationToPrint && (
+  <div className="print-only">
+    <div style={{ textAlign: "center", borderBottom: "2px solid #102e59", paddingBottom: 12 }}>
+      <img src={logo} alt="BRAINBOX" style={{ width: 75 }} />
+      <h1 style={{ margin: 5 }}>BRAINBOX</h1>
+      <p>An Innovative Learning Academy</p>
+      <h2>Student Admission Application</h2>
+    </div>
+
+    <h3>Student Information</h3>
+    <p>Name: {selectedApplicationToPrint.full_name}</p>
+    <p>Date of Birth: {selectedApplicationToPrint.date_of_birth}</p>
+    <p>Gender: {selectedApplicationToPrint.gender}</p>
+    <p>Class: {selectedApplicationToPrint.class_name}</p>
+    <p>Batch: {selectedApplicationToPrint.batch_preference}</p>
+    <p>Previous Institution: {selectedApplicationToPrint.previous_institution}</p>
+
+    <h3>Guardian Information</h3>
+    <p>Father: {selectedApplicationToPrint.father_name}</p>
+    <p>Mother: {selectedApplicationToPrint.mother_name}</p>
+    <p>Guardian: {selectedApplicationToPrint.guardian_name}</p>
+    <p>Relation: {selectedApplicationToPrint.guardian_relation}</p>
+    <p>Guardian Phone: {selectedApplicationToPrint.phone}</p>
+    <p>Student Phone: {selectedApplicationToPrint.student_phone}</p>
+    <p>Email: {selectedApplicationToPrint.email}</p>
+    <p>Address: {selectedApplicationToPrint.address}</p>
+
+    <h3>Payment Information</h3>
+    <p>Application ID: {selectedApplicationToPrint.application_no}</p>
+    <p>Admission Fee: {selectedApplicationToPrint.admission_fee} BDT</p>
+    <p>Monthly Fee: {selectedApplicationToPrint.monthly_fee} BDT</p>
+    <p>Payment Method: {selectedApplicationToPrint.payment_method}</p>
+    <p>Sender Number: {selectedApplicationToPrint.payment_number}</p>
+    <p>Transaction ID: {selectedApplicationToPrint.transaction_id}</p>
+    <p>Payment Amount: {selectedApplicationToPrint.payment_amount} BDT</p>
+    <p>Payment Status: {selectedApplicationToPrint.payment_status}</p>
+
+    <br />
+    <p>Applicant Signature: __________________</p>
+    <p>Authorized Signature: __________________</p>
+  </div>
+)}
 
       <nav style={{
         display: "flex", gap: 8, flexWrap: "wrap",
@@ -925,6 +1001,15 @@ async function loadPaymentSettings() {
               <article key={a.id} style={{
                 padding: 15, borderBottom: "1px solid #ddd"
               }}>
+                <button
+  style={primary}
+  onClick={() => {
+    setSelectedApplicationToPrint(a);
+    setTimeout(() => window.print(), 300);
+  }}
+>
+  Print / Download PDF
+</button>
                 <h3>{a.full_name}</h3>
                 <p>Application: {a.application_no}</p>
                 <p>Guardian: {a.guardian_name}</p>
