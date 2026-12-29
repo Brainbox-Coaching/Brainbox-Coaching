@@ -566,7 +566,7 @@ async function loadPaymentSettings() {
         textAlign: "center"
       }}>
         <img
-          src="/brainbox-logo.png"
+          src="/brain_box_logo_round.png"
           alt="BRAINBOX Logo"
           style={{
             width: 100,
