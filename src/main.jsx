@@ -617,9 +617,9 @@ async function loadPaymentSettings() {
       margin: 5mm;
     }
 
-    body * {
-      visibility: hidden !important;
-    }
+    body > #root > div > :not(.print-only) {
+  display: none !important;
+}
 
     .print-only,
     .print-only * {
